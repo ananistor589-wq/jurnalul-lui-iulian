@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6e8ec">
+<title>Jurnalul lui Iulian</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--pink:#f6e8ec;--pink2:#efd2dc;--ink:#704457;--cream:#fffaf5;--line:#ead9df}
+*{box-sizing:border-box}body{margin:0;background:#fffaf7;color:#47343d;font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--pink);padding:24px 18px 20px;text-align:center;color:var(--ink);border-radius:0 0 24px 24px}
+header .heart{font-size:30px}h1{font-size:25px;margin:5px 0}header p{margin:0;font-size:14px}
+main{max-width:680px;margin:auto;padding:16px}
+nav{display:flex;gap:8px;margin:8px 0 18px}button,.tab{border:0;border-radius:12px;padding:12px 14px;font-weight:650;background:var(--pink);color:var(--ink);cursor:pointer}
+.tab{flex:1}.tab.active,.primary{background:#9e647b;color:white}
+.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 3px 12px #7044570b}
+label{display:block;font-weight:650;color:var(--ink);margin:12px 0 6px}
+input,textarea,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;font:inherit;background:#fffdfc}
+textarea{min-height:80px;resize:vertical}.entry{border:1px solid var(--line);border-radius:14px;padding:13px;margin:10px 0;background:#fffdfc}
+.entry h3{margin:5px 0;color:var(--ink)}.muted{color:#806d75;font-size:13px}.pill{display:inline-block;background:#f5e9ed;color:#80556a;padding:4px 9px;border-radius:99px;font-size:12px}
+.actions{display:flex;justify-content:space-between;align-items:center;gap:8px}.danger{background:#f8e6e6;color:#994b4b;padding:8px 10px}
+.empty{text-align:center;padding:25px;color:#806d75}
+footer{text-align:center;color:#907d85;font-size:12px;padding:18px}
+</style>
+</head>
+<body>
+<header><div class="heart">♡</div><h1>Jurnalul lui Iulian</h1><p>Fiecare linguriță, o amintire!</p></header>
+<main>
+<nav>
+<button class="tab active" data-tab="calendar">Calendar</button>
+<button class="tab" data-tab="add">+ Adaugă</button>
+<button class="tab" data-tab="foods">Alimente</button>
+</nav>
+<section id="calendar">
+<div class="panel"><div class="actions"><strong>Jurnalul meselor</strong><span class="pill" id="count">0 înregistrări</span></div><p class="muted">Alege o zi și urmărește alimentele încercate.</p><label for="filterDate">Vezi înregistrările dintr-o zi</label><input id="filterDate" type="date"></div>
+<div id="entries"></div>
+</section>
+<section id="add" hidden>
+<div class="panel">
+<h2>Adaugă o masă</h2>
+<label for="date">Data</label><input id="date" type="date">
+<label for="food">Legume / alimente oferite</label><input id="food" placeholder="Ex.: morcov + cartof dulce">
+<label for="amount">Cantitatea mâncată</label><input id="amount" placeholder="Ex.: 3 lingurițe">
+<label for="reaction">Reacția observată</label><select id="reaction"><option>Bine tolerat</option><option>De urmărit</option><option>Reacție observată</option></select>
+<label for="notes">Observații</label><textarea id="notes" placeholder="Cum a mâncat? Scaun, burtică, piele..."></textarea>
+<button class="primary" id="save" style="width:100%;margin-top:16px">Salvează în jurnal</button>
+</div></section>
+<section id="foods" hidden><div class="panel"><h2>Alimente introduse</h2><p class="muted">Lista se completează automat din înregistrările tale.</p><div id="foodList"></div></div></section>
+<footer>Datele se păstrează pe acest dispozitiv, în browser. Exportă periodic o copie de siguranță.</footer>
+</main>
+<script>
+const KEY='iulian-diversificare-v1';
+const initial=[
+{id:1,date:'2026-12-12',food:'Morcov + țelină + păstârnac',amount:'',reaction:'Bine tolerat',notes:'Prima zi'},
+{id:2,date:'2026-12-13',food:'Morcov + țelină + păstârnac',amount:'',reaction:'Bine tolerat',notes:'A doua zi'},
+{id:3,date:'2026-12-14',food:'Cartof dulce',amount:'',reaction:'De urmărit',notes:'A treia zi de diversificare'}
+];
+let records=JSON.parse(localStorage.getItem(KEY)||'null')||initial;
+const $=id=>document.getElementById(id);
+function persist(){localStorage.setItem(KEY,JSON.stringify(records));render()}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+$('count').textContent=records.length+' înregistrări';
+const filter=$('filterDate').value;
+const rows=records.filter(r=>!filter||r.date===filter).sort((a,b)=>b.date.localeCompare(a.date));
+$('entries').innerHTML=rows.length?rows.map(r=>`<article class="entry"><div class="actions"><span class="muted">${r.date.split('-').reverse().join('.')}</span><span class="pill">${esc(r.reaction)}</span></div><h3>${esc(r.food)}</h3>${r.amount?`<div class="muted">Cantitate: ${esc(r.amount)}</div>`:''}${r.notes?`<p>${esc(r.notes)}</p>`:''}<div class="actions"><span></span><button class="danger" onclick="removeEntry(${r.id})">Șterge</button></div></article>`).join(''):'<div class="panel empty">Nu există înregistrări pentru această zi.</div>';
+const foods=[...new Set(records.flatMap(r=>r.food.split('+').map(x=>x.trim()).filter(Boolean)))].sort((a,b)=>a.localeCompare(b,'ro'));
+$('foodList').innerHTML=foods.length?foods.map(f=>`<div class="entry">${esc(f)}</div>`).join(''):'<p class="empty">Alimentele vor apărea aici.</p>';
+}
+window.removeEntry=id=>{if(confirm('Ștergi această înregistrare?')){records=records.filter(r=>r.id!==id);persist()}};
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['calendar','add','foods'].forEach(id=>$(id).hidden=id!==b.dataset.tab)}));
+$('filterDate').addEventListener('change',render);
+$('save').addEventListener('click',()=>{if(!$('food').value.trim()){alert('Scrie ce aliment ai oferit.');return}records.push({id:Date.now(),date:$('date').value||new Date().toISOString().slice(0,10),food:$('food').value.trim(),amount:$('amount').value.trim(),reaction:$('reaction').value,notes:$('notes').value.trim()});['food','amount','notes'].forEach(id=>$(id).value='');$('reaction').value='De urmărit';document.querySelector('[data-tab="calendar"]').click();persist()});
+const today=new Date().toISOString().slice(0,10);$('date').value=today;$('filterDate').value='';
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>

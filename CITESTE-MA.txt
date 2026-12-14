@@ -1,0 +1,18 @@
+JURNALUL LUI IULIAN – versi web instalabilă (PWA)
+
+Fișiere:
+- index.html: aplicația
+- manifest.json și sw.js: suport pentru instalare/offline
+
+IMPORTANT:
+Pentru instalarea ca aplicație pe Android, fișierele trebuie publicate pe o adresă HTTPS.
+O variantă gratuită este GitHub Pages:
+1. Creează un repository public nou pe GitHub.
+2. Încarcă toate cele 3 fișiere din acest folder în rădăcina repository-ului.
+3. Intră la Settings > Pages.
+4. La Build and deployment selectează Deploy from a branch, branch main și folder / (root), apoi Save.
+5. După publicare, deschide adresa GitHub Pages în Chrome pe telefon.
+6. Apasă meniul ⋮ > Add to Home screen / Instalează aplicația.
+
+Datele sunt salvate local în browserul telefonului. Nu șterge datele site-ului/browserului, deoarece poți pierde jurnalul. Nu este APK și nu sincronizează datele între dispozitive.
+Înregistrările inițiale sunt cele comunicate: 12, 13 și 14 decembrie 2026.
